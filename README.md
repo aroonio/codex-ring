@@ -38,13 +38,15 @@ Gotową aplikację znajdziesz w `.build/Codex Ring.app`. Aby otwierać ją póź
 
 ### Jak działa przygaszanie
 
-Panel rozpoznaje odsłonięcie biurka po aktywności Findera i układzie okien na ekranie, na którym się znajduje. Uwzględnia też pełnoekranową warstwę systemową, którą podczas odsłaniania biurka wyświetla [Dock](https://github.com/AlexToumayan/quietdesk/blob/main/experiments/README.md#reveal-triggerswift-reveal-probeswift-reveal-events-probeswift) lub [WindowManager](https://github.com/nikitabobko/AeroSpace/discussions/2223). Ten sygnał może się zmienić w kolejnych wersjach macOS.
+Panel sprawdza aktywne okno na wszystkich monitorach. Gdy odsłaniasz biurko, rozpoznaje pełnoekranową warstwę systemową, którą wyświetla [Dock](https://github.com/AlexToumayan/quietdesk/blob/main/experiments/README.md#reveal-triggerswift-reveal-probeswift-reveal-events-probeswift) lub [WindowManager](https://github.com/nikitabobko/AeroSpace/discussions/2223). Gdy ta warstwa po chwili znika, panel zachowuje kolor. Czeka na powrót do okna aplikacji i pomija krótkie zmiany widoczne w trakcie animacji. Jest to przybliżenie działania systemowych widżetów. W kolejnych wersjach macOS sygnał może się zmienić.
 
 Aplikacja nie wykonuje zrzutów ekranu, nie odczytuje tytułów okien i nie zapisuje ich układu. Nie zmienia ustawień pozostałych widżetów.
 
 ## Skąd pochodzą dane
 
-Co 30 sekund panel pobiera ostatni pomiar przez [lokalny interfejs widżetów Codex Usage Bar](https://github.com/CMMUU/codex-usage-bar/blob/main/Sources/CodexUsageShared/LocalUsageSnapshotBridge.swift). Częstotliwość pobierania nowych pomiarów z konta zależy od aplikacji źródłowej. Wyświetla wyłącznie limit Codexa o długości 10 080 minut. Pozostałą wartość oblicza jako 100% minus zużycie. Termin odnowienia podaje w lokalnej strefie czasowej Maca.
+Co 30 sekund panel pobiera ostatni pomiar przez [lokalny interfejs widżetów Codex Usage Bar](https://github.com/CMMUU/codex-usage-bar/blob/main/Sources/CodexUsageShared/LocalUsageSnapshotBridge.swift). Sama aplikacja źródłowa [odświeża dane zwykle co 5 minut](https://github.com/CMMUU/codex-usage-bar#install). Zmianę limitu zobaczysz zazwyczaj w ciągu około 5 minut i 30 sekund.
+
+Panel wyświetla wyłącznie limit Codexa o długości 10 080 minut. Pozostałą wartość oblicza jako 100% minus zużycie. Termin odnowienia podaje w lokalnej strefie czasowej Maca.
 
 Codex Ring łączy się wyłącznie z usługą na tym samym Macu (`127.0.0.1`, porty 51872–51874). Odbiera dane bez wysyłania treści zapytania. Nie czyta plików logowania ani nie przechowuje historii limitów. Lokalnie zapisuje rozmiar i położenie panelu. Obraz w tym opisie powstał z danych przykładowych.
 

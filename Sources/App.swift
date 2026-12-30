@@ -8,6 +8,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
     private var panel: NSPanel!
     private var timer: Timer?
     private var focusTimer: Timer?
+    private var desktop = DesktopFocus()
     private var readingInProgress = false
     private var size: Int {
         let saved = preferences.integer(forKey: "ringSize")
@@ -30,7 +31,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
         view.wantsLayer = true
         panel.contentView = view
         view.menu = menu()
-        view.setDimmed(DesktopFocus.shouldDim(on: panel.screen), animated: false)
+        view.setDimmed(desktop.shouldDim(), animated: false)
         refresh()
         panel.orderFrontRegardless()
 
@@ -64,7 +65,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
 
     @objc private func updateFocus() {
         guard panel.occlusionState.contains(.visible) else { return }
-        view.setDimmed(DesktopFocus.shouldDim(on: panel.screen), animated: true)
+        view.setDimmed(desktop.shouldDim(), animated: true)
     }
 
     private func initialFrame() -> NSRect {
