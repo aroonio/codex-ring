@@ -7,6 +7,20 @@ final class RingView: NSView {
     private var remaining: Double?
     private var resetText = "—"
     private var status: String?
+    private var dimmed = false
+
+    func setDimmed(_ dimmed: Bool, animated: Bool) {
+        guard self.dimmed != dimmed else { return }
+        self.dimmed = dimmed
+        if animated, let layer, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = 0.18
+            fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            layer.add(fade, forKey: "desktopFocus")
+        }
+        needsDisplay = true
+    }
     private var percentage: String {
         remaining.map { "\(Int($0.rounded()))%" } ?? "—"
     }
@@ -40,6 +54,7 @@ final class RingView: NSView {
 
     private var ringColor: NSColor {
         guard let remaining, status == nil else { return NSColor(white: 0.55, alpha: 1) }
+        if dimmed { return NSColor(white: 0.75, alpha: 1) }
         if remaining < 15 { return NSColor(srgbRed: 1, green: 0.27, blue: 0.23, alpha: 1) }
         if remaining < 30 { return NSColor(srgbRed: 1, green: 0.62, blue: 0.04, alpha: 1) }
         return NSColor(srgbRed: 0.19, green: 0.82, blue: 0.35, alpha: 1)
@@ -56,13 +71,14 @@ final class RingView: NSView {
 
         let surface = NSBezierPath(roundedRect: NSRect(x: 0.5, y: 0.5, width: 343, height: 343),
                                    xRadius: 26, yRadius: 26)
-        NSColor(white: 0.055, alpha: 1).setFill()
+        NSColor(white: dimmed ? 0 : 0.055, alpha: 1).setFill()
         surface.fill()
-        NSColor(white: 0.19, alpha: 1).setStroke()
+        NSColor(white: dimmed ? 0.09 : 0.19, alpha: 1).setStroke()
         surface.stroke()
 
-        let secondary = NSColor(white: 0.76, alpha: 1)
-        let title = NSMutableAttributedString(attributedString: text("Codex", 22, .bold))
+        let primary = NSColor(white: dimmed ? 0.65 : 1, alpha: 1)
+        let secondary = NSColor(white: dimmed ? 0.63 : 0.76, alpha: 1)
+        let title = NSMutableAttributedString(attributedString: text("Codex", 22, .bold, primary))
         title.append(text(" · Limit tygodniowy", 22, .semibold, secondary))
         drawCentered(title, y: 310)
 
@@ -71,7 +87,7 @@ final class RingView: NSView {
         let track = NSBezierPath(ovalIn: NSRect(x: center.x - radius, y: center.y - radius,
                                                 width: 2 * radius, height: 2 * radius))
         track.lineWidth = 12.5
-        NSColor(white: 0.16, alpha: 1).setStroke()
+        NSColor(white: dimmed ? 0.085 : 0.16, alpha: 1).setStroke()
         track.stroke()
         if let remaining, remaining > 0 {
             ringColor.setStroke()
@@ -88,7 +104,7 @@ final class RingView: NSView {
         }
 
         let showWarning = status != nil && remaining != nil
-        drawCentered(text(percentage, 50, .bold), y: showWarning ? 192 : 180, maxWidth: 154)
+        drawCentered(text(percentage, 50, .bold, primary), y: showWarning ? 192 : 180, maxWidth: 154)
         if remaining != nil {
             drawCentered(text("pozostało", 20, .medium, secondary), y: showWarning ? 157 : 142)
         }
@@ -97,7 +113,7 @@ final class RingView: NSView {
                          maxWidth: showWarning ? 128 : 146)
         }
 
-        let footer = text("Odnowienie \(resetText)", 19, .medium)
+        let footer = text("Odnowienie \(resetText)", 19, .medium, primary)
         let icon = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(paletteColors: [secondary]))
         let gap: CGFloat = icon == nil ? 0 : 26
@@ -107,7 +123,7 @@ final class RingView: NSView {
     }
 
     private func text(_ string: String, _ size: CGFloat, _ weight: NSFont.Weight,
-                      _ color: NSColor = .white) -> NSAttributedString {
+                      _ color: NSColor) -> NSAttributedString {
         NSAttributedString(string: string, attributes: [
             .font: NSFont.systemFont(ofSize: size, weight: weight),
             .foregroundColor: color

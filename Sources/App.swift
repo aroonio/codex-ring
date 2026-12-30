@@ -7,6 +7,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
     private let sizes = [280, 344, 440]
     private var panel: NSPanel!
     private var timer: Timer?
+    private var focusTimer: Timer?
     private var readingInProgress = false
     private var size: Int {
         let saved = preferences.integer(forKey: "ringSize")
@@ -26,10 +27,27 @@ private final class RingController: NSObject, NSApplicationDelegate {
         panel.hasShadow = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        view.wantsLayer = true
         panel.contentView = view
         view.menu = menu()
+        view.setDimmed(DesktopFocus.shouldDim(on: panel.screen), animated: false)
         refresh()
         panel.orderFrontRegardless()
+
+        let workspace = NSWorkspace.shared.notificationCenter
+        for event in [NSWorkspace.didActivateApplicationNotification,
+                      NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didWakeNotification] {
+            workspace.addObserver(self, selector: #selector(updateFocus), name: event, object: nil)
+        }
+        for event in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didChangeScreenNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(updateFocus), name: event, object: panel)
+        }
+        // A gesture or wallpaper click can reveal the desktop without activating Finder.
+        let focusTimer = Timer(timeInterval: 0.3, target: self, selector: #selector(updateFocus),
+                               userInfo: nil, repeats: true)
+        focusTimer.tolerance = 0.05
+        RunLoop.main.add(focusTimer, forMode: .common)
+        self.focusTimer = focusTimer
 
         NotificationCenter.default.addObserver(self, selector: #selector(savePosition),
                 name: NSWindow.didMoveNotification, object: panel)
@@ -42,6 +60,11 @@ private final class RingController: NSObject, NSApplicationDelegate {
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
+    }
+
+    @objc private func updateFocus() {
+        guard panel.occlusionState.contains(.visible) else { return }
+        view.setDimmed(DesktopFocus.shouldDim(on: panel.screen), animated: true)
     }
 
     private func initialFrame() -> NSRect {

@@ -23,6 +23,7 @@ Gotową aplikację znajdziesz w `.build/Codex Ring.app`. Aby otwierać ją póź
 
 ## Obsługa
 
+- **Odsłoń biurko** kliknięciem w tapetę lub poleceniem „Pokaż biurko”, aby zobaczyć pełny kolor pierścienia. Gdy wrócisz do pracy w oknie, panel przygaśnie. Procent i termin odnowienia pozostaną widoczne.
 - **Przesuń panel** w wybrane miejsce, przeciągając go myszą. Aplikacja zapamiętuje położenie.
 - **Kliknij prawym przyciskiem** lub z wciśniętym Control, aby wybrać bok kwadratu o długości 280, 344 albo 440 punktów. Domyślnie panel ma 344 punkty.
 - **Odczytaj ponownie** wczytuje ostatni pomiar z Codex Usage Bar. Aby pobrać nowy pomiar, odśwież dane w samej aplikacji źródłowej.
@@ -33,7 +34,13 @@ Gotową aplikację znajdziesz w `.build/Codex Ring.app`. Aby otwierać ją póź
 | Zielony | Co najmniej 30% |
 | Pomarańczowy | Od 15% do mniej niż 30% |
 | Czerwony | Poniżej 15% |
-| Szary | Odczyt nieaktualny lub niedostępny |
+| Szary | Praca w aplikacji. Jeśli dane są nieaktualne lub niedostępne, pojawi się też komunikat. |
+
+### Jak działa przygaszanie
+
+Panel rozpoznaje odsłonięcie biurka po aktywności Findera i układzie okien na ekranie, na którym się znajduje. Uwzględnia też pełnoekranową warstwę systemową, którą podczas odsłaniania biurka wyświetla [Dock](https://github.com/AlexToumayan/quietdesk/blob/main/experiments/README.md#reveal-triggerswift-reveal-probeswift-reveal-events-probeswift) lub [WindowManager](https://github.com/nikitabobko/AeroSpace/discussions/2223). Ten sygnał może się zmienić w kolejnych wersjach macOS.
+
+Aplikacja nie wykonuje zrzutów ekranu, nie odczytuje tytułów okien i nie zapisuje ich układu. Nie zmienia ustawień pozostałych widżetów.
 
 ## Skąd pochodzą dane
 
@@ -56,7 +63,7 @@ Format danych może zmienić się po aktualizacji Codex Usage Bar. W razie probl
 ## Dla programistów
 
 - `make build` buduje aplikację dla architektury bieżącego Maca i weryfikuje jej lokalny podpis.
-- `make test` sprawdza odczyt na fikcyjnych danych, bez uruchamiania Codexa.
+- `make test` sprawdza odczyt, rozpoznawanie odsłoniętego biurka i kolory na przykładowych danych, bez uruchamiania Codexa.
 - `make artwork` generuje ikonę i podgląd z przykładowym odczytem.
 
 Projekt jest niezależny od OpenAI, Apple i twórców Codex Usage Bar.

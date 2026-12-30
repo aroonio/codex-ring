@@ -19,6 +19,10 @@ test:
 	mkdir -p .build
 	$(SWIFTC) Sources/Reading.swift Tests/ReadingTests.swift -o .build/ReadingTests
 	.build/ReadingTests
+	$(SWIFTC) Sources/DesktopFocus.swift Tests/DesktopFocusTests.swift -o .build/DesktopFocusTests
+	.build/DesktopFocusTests
+	$(SWIFTC) Sources/RingView.swift Tests/PaletteTests.swift -o .build/PaletteTests
+	.build/PaletteTests
 
 check: build
 	"$(APP)/Contents/MacOS/CodexRing" --check
