@@ -9,6 +9,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
     private var timer: Timer?
     private var focusTimer: Timer?
     private var desktop = DesktopFocus()
+    private var autoDim: Bool { !preferences.bool(forKey: "alwaysInColor") }
     private var readingInProgress = false
     private var size: Int {
         let saved = preferences.integer(forKey: "ringSize")
@@ -31,7 +32,7 @@ private final class RingController: NSObject, NSApplicationDelegate {
         view.wantsLayer = true
         panel.contentView = view
         view.menu = menu()
-        view.setDimmed(desktop.shouldDim(), animated: false)
+        view.setDimmed(autoDim && desktop.shouldDim(on: panel.screen), animated: false)
         refresh()
         panel.orderFrontRegardless()
 
@@ -64,8 +65,15 @@ private final class RingController: NSObject, NSApplicationDelegate {
     }
 
     @objc private func updateFocus() {
-        guard panel.occlusionState.contains(.visible) else { return }
-        view.setDimmed(desktop.shouldDim(), animated: true)
+        guard autoDim else { return }
+        view.setDimmed(desktop.shouldDim(on: panel.screen), animated: true)
+    }
+
+    @objc private func toggleDimming(_ sender: NSMenuItem) {
+        preferences.set(autoDim, forKey: "alwaysInColor")
+        sender.state = autoDim ? .on : .off
+        desktop = DesktopFocus()
+        view.setDimmed(false, animated: true)
     }
 
     private func initialFrame() -> NSRect {
@@ -97,6 +105,9 @@ private final class RingController: NSObject, NSApplicationDelegate {
         }
         _ = add("Odczytaj ponownie", #selector(refresh))
         _ = add("Otwórz Codex Usage Bar", #selector(openSource))
+        menu.addItem(.separator())
+        let dimming = add("Automatyczne przygaszanie", #selector(toggleDimming(_:)))
+        dimming.state = autoDim ? .on : .off
         menu.addItem(.separator())
         for value in sizes {
             let item = add("\(value) × \(value) pkt", #selector(resize(_:)))
